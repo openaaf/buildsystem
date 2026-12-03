@@ -17,6 +17,9 @@ TITAN_DEPS    += $(D)/openssl
 TITAN_DEPS    += $(D)/timezone
 TITAN_DEPS    += $(D)/tools-titan-tools
 TITAN_DEPS    += $(D)/libcurl
+#needed for volume adjustment 
+TITAN_DEPS    += $(D)/alsa_utils
+TITAN_DEPS    += $(D)/alsa_lib
 
 T_CPPFLAGS    += -DSH4
 #T_CPPFLAGS    += -DSH4NEW
