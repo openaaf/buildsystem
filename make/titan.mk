@@ -20,6 +20,7 @@ TITAN_DEPS    += $(D)/libcurl
 #needed for volume adjustment 
 TITAN_DEPS    += $(D)/alsa_utils
 TITAN_DEPS    += $(D)/alsa_lib
+TITAN_DEPS    += $(D)/titan-e2iplayer-deps
 
 T_CPPFLAGS    += -DSH4
 #T_CPPFLAGS    += -DSH4NEW
@@ -472,4 +473,65 @@ $(D)/titan-libeplayer3-distclean:
 	rm -f $(D)/svn/titan/libeplayer3/.libs
 	rm -rf $(SOURCE_DIR)/svn/titan
 	rm -rf $(SOURCE_DIR)/svn/titan.org
+
+#
+# titan-e2iplayer-deps (hlsdl, exteplayer3png, e2ipow, cmdwrap, lsdir, f4mdump)
+#
+E2IPLAYER_DEPS_REPO = https://github.com/oe-mirrors/e2iplayer-deps
+
+$(D)/titan-e2iplayer-deps: $(D)/bootstrap $(D)/libcurl $(D)/openssl $(D)/libpng $(D)/zlib
+	$(START_BUILD)
+	$(SILENT)export PATH=$(hostprefix)/bin:$(PATH); \
+	rm -rf $(BUILD_TMP)/e2iplayer-deps; \
+	[ -d "$(ARCHIVE)/e2iplayer-deps.git" ] || \
+		git clone --depth 1 $(E2IPLAYER_DEPS_REPO) $(ARCHIVE)/e2iplayer-deps.git; \
+	(cd $(ARCHIVE)/e2iplayer-deps.git && git pull -q || true); \
+	cp -ra $(ARCHIVE)/e2iplayer-deps.git $(BUILD_TMP)/e2iplayer-deps; \
+	set -e; \
+		E2I_CFLAGS="-std=gnu99 -Os -D_GNU_SOURCE $(TARGET_CFLAGS) -I$(TARGET_DIR)/usr/include -I$(TARGET_DIR)/usr/include/libpng16"; \
+		E2I_CXXFLAGS="-std=gnu++11 -include memory -Os -D_GNU_SOURCE $(TARGET_CFLAGS) -I$(TARGET_DIR)/usr/include"; \
+		E2I_LDFLAGS="$(TARGET_LDFLAGS) -L$(TARGET_DIR)/usr/lib -L$(TARGET_DIR)/lib -Wl,-rpath,/usr/lib -Wl,-rpath-link,$(TARGET_DIR)/usr/lib -lrt"; \
+		mkdir -p $(TARGET_DIR)/usr/bin $(TARGET_DIR)/usr/lib; \
+		\
+		cd $(BUILD_TMP)/e2iplayer-deps/hlsdl; \
+		$(TARGET)-gcc $$E2I_CFLAGS -Isrc src/*.c $$E2I_LDFLAGS -lcurl -lcrypto -lz -lpthread -lm -o $(TARGET_DIR)/usr/bin/hlsdl; \
+		$(TARGET)-strip $(TARGET_DIR)/usr/bin/hlsdl; \
+		\
+		cd $(BUILD_TMP)/e2iplayer-deps/exteplayer3png; \
+		$(TARGET)-gcc $$E2I_CFLAGS -fPIC -shared -I. -Isrc $$(find . -maxdepth 2 -name "*.c") $$E2I_LDFLAGS -lpng -lz -lm -o $(TARGET_DIR)/usr/lib/exteplayer3png.so; \
+		$(TARGET)-strip --strip-unneeded $(TARGET_DIR)/usr/lib/exteplayer3png.so; \
+		\
+		cd $(BUILD_TMP)/e2iplayer-deps/e2ipow; \
+		$(TARGET)-gcc $$E2I_CFLAGS -I. -Isrc $$(find . -maxdepth 2 -name "*.c") $$E2I_LDFLAGS -lcrypto -lpthread -lm -o $(TARGET_DIR)/usr/bin/e2ipow; \
+		$(TARGET)-strip $(TARGET_DIR)/usr/bin/e2ipow; \
+		\
+		cd $(BUILD_TMP)/e2iplayer-deps/cmdwrap; \
+		$(TARGET)-gcc $$E2I_CFLAGS -I. -Isrc $$(find . -maxdepth 2 -name "*.c") $$E2I_LDFLAGS -o $(TARGET_DIR)/usr/bin/cmdwrap; \
+		$(TARGET)-strip $(TARGET_DIR)/usr/bin/cmdwrap; \
+		\
+		cd $(BUILD_TMP)/e2iplayer-deps/lsdir; \
+		$(TARGET)-gcc $$E2I_CFLAGS -I. -Isrc $$(find . -maxdepth 2 -name "*.c") $$E2I_LDFLAGS -o $(TARGET_DIR)/usr/bin/lsdir; \
+		$(TARGET)-strip $(TARGET_DIR)/usr/bin/lsdir; \
+		\
+		cd $(BUILD_TMP)/e2iplayer-deps/f4mdump; \
+		for f in $$(find . -maxdepth 3 -name "*.c"); do \
+			$(TARGET)-gcc $$E2I_CFLAGS -DUSE_OPENSSL -I. -Iinc -Isrc -Iext -Iext/librtmp -c "$$f" -o "$${f%.c}.o"; \
+		done; \
+		for f in $$(find . -maxdepth 3 -name "*.cpp"); do \
+			$(TARGET)-g++ $$E2I_CXXFLAGS -DUSE_OPENSSL -I. -Iinc -Isrc -Iext -Iext/librtmp -c "$$f" -o "$${f%.cpp}.o"; \
+		done; \
+		$(TARGET)-g++ $$(find . -maxdepth 3 -name "*.o") $$E2I_LDFLAGS -lssl -lcrypto -lz -lpthread -lm -o $(TARGET_DIR)/usr/bin/f4mdump; \
+		$(TARGET)-strip $(TARGET_DIR)/usr/bin/f4mdump
+	$(SILENT)rm -rf $(BUILD_TMP)/e2iplayer-deps
+	$(TOUCH)
+
+
+$(D)/titan-e2iplayer-deps-clean:
+	rm -f $(D)/titan-e2iplayer-deps
+	rm -f $(TARGET_DIR)/usr/bin/hlsdl
+	rm -f $(TARGET_DIR)/usr/lib/exteplayer3png.so
+	rm -f $(TARGET_DIR)/usr/bin/e2ipow
+	rm -f $(TARGET_DIR)/usr/bin/cmdwrap
+	rm -f $(TARGET_DIR)/usr/bin/lsdir
+	rm -f $(TARGET_DIR)/usr/bin/f4mdump
 
