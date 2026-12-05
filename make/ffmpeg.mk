@@ -1518,6 +1518,7 @@ $(D)/ffmpeg: $(D)/bootstrap $(D)/openssl $(FFMPEG_EXTERN) $(LIBRTMPDUMP) $(ARCHI
 			--enable-muxer=h263 \
 			--enable-muxer=h264 \
 			--enable-muxer=image2 \
+            --enable-muxer=mp4 \
 			--enable-muxer=mpeg1video \
 			--enable-muxer=mpeg2video \
 			--enable-muxer=mpegts \
