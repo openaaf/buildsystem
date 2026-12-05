@@ -711,7 +711,6 @@ endif
 	$(SILENT)cp $(SKEL_ROOT)/usr/sbin/fw_printenv $(RELEASE_DIR)/usr/sbin/
 	$(SILENT)cp -aR $(TARGET_DIR)/etc/init.d/* $(RELEASE_DIR)/etc/init.d/
 	$(SILENT)cp -aR $(TARGET_DIR)/etc/* $(RELEASE_DIR)/etc/
-	$(SILENT)cp -aR $(TARGET_DIR)/etc/ssl/certs/* $(RELEASE_DIR)/etc/ssl/certs
 	$(SILENT)rmdir --ignore-fail-on-non-empty $(RELEASE_DIR)/etc/network
 	$(SILENT)echo "$(BOXTYPE)" > $(RELEASE_DIR)/etc/model
 	$(SILENT)echo "$(BOXTYPE)" > $(RELEASE_DIR)/mnt/network/hostname
@@ -1101,14 +1100,14 @@ endif
 # delete unnecessary files
 #
 	$(SILENT)echo -n "Cleaning up..."
-ifneq ($(BOXTYPE), $(filter $(BOXTYPE), ufs910 ufs922))
-	$(SILENT)rm -f $(RELEASE_DIR)/sbin/jfs_fsck
-	$(SILENT)rm -f $(RELEASE_DIR)/sbin/fsck.jfs
-	$(SILENT)rm -f $(RELEASE_DIR)/sbin/jfs_mkfs
-	$(SILENT)rm -f $(RELEASE_DIR)/sbin/mkfs.jfs
-	$(SILENT)rm -f $(RELEASE_DIR)/sbin/jfs_tune
-	$(SILENT)rm -f $(RELEASE_DIR)/etc/ssl/certs/ca-certificates.crt
-endif
+#ifneq ($(BOXTYPE), $(filter $(BOXTYPE), ufs910 ufs922))
+#	$(SILENT)rm -f $(RELEASE_DIR)/sbin/jfs_fsck
+#	$(SILENT)rm -f $(RELEASE_DIR)/sbin/fsck.jfs
+#	$(SILENT)rm -f $(RELEASE_DIR)/sbin/jfs_mkfs
+#	$(SILENT)rm -f $(RELEASE_DIR)/sbin/mkfs.jfs
+#	$(SILENT)rm -f $(RELEASE_DIR)/sbin/jfs_tune
+#	$(SILENT)rm -f $(RELEASE_DIR)/etc/ssl/certs/ca-certificates.crt
+#endif
 	$(SILENT)if [ -e $(RELEASE_DIR)/etc/cron.d ]; then \
 		rmdir --ignore-fail-on-non-empty $(RELEASE_DIR)/etc/cron.d; \
 	fi
