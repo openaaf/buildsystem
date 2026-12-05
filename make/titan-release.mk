@@ -293,7 +293,7 @@ titan-release-hs8200:
 	$(SILENT)cp $(SKEL_ROOT)/firmware/component_7105_pdk7105.fw $(RELEASE_DIR)/lib/firmware/component.fw
 	$(SILENT)cp $(SKEL_ROOT)/firmware/dvb-fe-avl2108.fw $(RELEASE_DIR)/lib/firmware/
 	$(SILENT)cp $(SKEL_ROOT)/firmware/dvb-fe-stv6306.fw $(RELEASE_DIR)/lib/firmware/
-	$(SILENT)rm -f $(RELEASE_DIR)/lib/modules/boxtype.ko
+#	$(SILENT)rm -f $(RELEASE_DIR)/lib/modules/boxtype.ko
 	$(SILENT)rm  -f $(RELEASE_DIR)/lib/modules/mpeg2hw.ko
 	$(SILENT)echo "9" > $(RELEASE_DIR)/etc/.board
 
@@ -711,6 +711,7 @@ endif
 	$(SILENT)cp $(SKEL_ROOT)/usr/sbin/fw_printenv $(RELEASE_DIR)/usr/sbin/
 	$(SILENT)cp -aR $(TARGET_DIR)/etc/init.d/* $(RELEASE_DIR)/etc/init.d/
 	$(SILENT)cp -aR $(TARGET_DIR)/etc/* $(RELEASE_DIR)/etc/
+	$(SILENT)cp -aR $(TARGET_DIR)/etc/ssl/certs/* $(RELEASE_DIR)/etc/ssl/certs
 	$(SILENT)rmdir --ignore-fail-on-non-empty $(RELEASE_DIR)/etc/network
 	$(SILENT)echo "$(BOXTYPE)" > $(RELEASE_DIR)/etc/model
 	$(SILENT)echo "$(BOXTYPE)" > $(RELEASE_DIR)/mnt/network/hostname
