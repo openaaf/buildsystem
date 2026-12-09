@@ -1140,7 +1140,7 @@ endif
 #	$(SILENT)rm -f $(RELEASE_DIR)/usr/lib/libanl*
 #	$(SILENT)rm -f $(RELEASE_DIR)/usr/lib/libopkg*
 	$(SILENT)rm -f $(RELEASE_DIR)/bin/gitVCInfo
-	$(SILENT)rm -f $(RELEASE_DIR)/bin/evtest
+#	$(SILENT)rm -f $(RELEASE_DIR)/bin/evtest
 #	$(SILENT)rm -f $(RELEASE_DIR)/bin/meta
 #	$(SILENT)rm -f $(RELEASE_DIR)/bin/streamproxy
 #	$(SILENT)rm -f $(RELEASE_DIR)/bin/libstb-hal-test
