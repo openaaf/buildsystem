@@ -395,7 +395,7 @@ $(D)/titan-libipkg: $(D)/titan.do_prepare
 # titan-libdreamdvd
 #
 TITAN_LIBDREAMDVD_PATCH =
-$(D)/titan-libdreamdvd: $(D)/titan.do_prepare $(D)/libdvdnav
+$(D)/titan-libdreamdvd: $(D)/titan.do_prepare $(D)/libdvdnav $(D)/libdvdcss
 	$(START_BUILD)
 	$(SILENT)export PATH=$(hostprefix)/bin:$(PATH); \
 	cd $(SOURCE_DIR)/svn/titan/libdreamdvd; \
