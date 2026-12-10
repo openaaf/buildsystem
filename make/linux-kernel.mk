@@ -86,25 +86,27 @@ FS9000_PATCHES_24 = $(COMMON_PATCHES_24) \
 		linux-sh4-stmmac_stm24_$(KERNEL_LABEL).patch \
 		linux-sh4-i2c-st40-pio_stm24_$(KERNEL_LABEL).patch \
 		$(if $(P0209),linux-sh4-fs9000_i2c_st40_stm24_$(KERNEL_LABEL).patch)
-ifeq ($(IMAGE), $(filter $(IMAGE), neutrino neutrino-wlandriver titan titan-wlandriver))
-FS9000_PATCHES_24 += linux-sh4-fs9000_mtdconcat_stm24_$(KERNEL_LABEL).patch
-endif
+#ifeq ($(IMAGE), $(filter $(IMAGE), neutrino neutrino-wlandriver titan titan-wlandriver))
+#FS9000_PATCHES_24 += linux-sh4-fs9000_mtdconcat_stm24_$(KERNEL_LABEL).patch
+#endif
 
 HS9510_PATCHES_24 = $(COMMON_PATCHES_24) \
 		linux-sh4-hs9510_setup_stm24_$(KERNEL_LABEL).patch \
 		linux-usbwait123_stm24.patch \
 		linux-sh4-stmmac_stm24_$(KERNEL_LABEL).patch \
 		linux-sh4-i2c-st40-pio_stm24_$(KERNEL_LABEL).patch
-ifeq ($(IMAGE), $(filter $(IMAGE), neutrino neutrino-wlandriver titan titan-wlandriver))
-HS9510_PATCHES_24 += linux-sh4-hs9510_mtdconcat_stm24_$(KERNEL_LABEL).patch
-endif
+#ifeq ($(IMAGE), $(filter $(IMAGE), neutrino neutrino-wlandriver titan titan-wlandriver))
+#HS9510_PATCHES_24 += linux-sh4-hs9510_mtdconcat_stm24_$(KERNEL_LABEL).patch
+#endif
 
 HS8200_PATCHES_24 = $(COMMON_PATCHES_24) \
 		linux-sh4-lmb_stm24_$(KERNEL_LABEL).patch \
 		linux-sh4-7105_clocks_no_warnings_stm24_$(KERNEL_LABEL).patch \
 		linux-sh4-hs8200_setup_stm24_$(KERNEL_LABEL).patch \
-		linux-sh4-hs8200_mtdconcat_stm24_$(KERNEL_LABEL).patch \
 		linux-sh4-stmmac_stm24_$(KERNEL_LABEL).patch
+#ifeq ($(IMAGE), $(filter $(IMAGE), neutrino neutrino-wlandriver titan titan-wlandriver))
+#HS8200_PATCHES_24 += linux-sh4-hs8200_mtdconcat_stm24_$(KERNEL_LABEL).patch \
+#endif
 
 HS7110_PATCHES_24 = $(COMMON_PATCHES_24) \
 		linux-sh4-lmb_stm24_$(KERNEL_LABEL).patch \
@@ -126,9 +128,9 @@ HS7420_PATCHES_24 = $(COMMON_PATCHES_24) \
 		linux-sh4-hs7420_setup_stm24_$(KERNEL_LABEL).patch \
 		linux-sh4-stmmac_stm24_$(KERNEL_LABEL).patch \
 		$(if $(P0209),linux-sh4-i2c-stm-downgrade_stm24_$(KERNEL_LABEL).patch)
-ifeq ($(IMAGE), $(filter $(IMAGE), neutrino neutrino-wlandriver titan titan-wlandriver))
-HS7420_PATCHES_24 += linux-sh4-hs7420_mtdconcat_stm24_$(KERNEL_LABEL).patch
-endif
+#ifeq ($(IMAGE), $(filter $(IMAGE), neutrino neutrino-wlandriver titan titan-wlandriver))
+#HS7420_PATCHES_24 += linux-sh4-hs7420_mtdconcat_stm24_$(KERNEL_LABEL).patch
+#endif
 
 HS7429_PATCHES_24 = $(COMMON_PATCHES_24) \
 		linux-sh4-lmb_stm24_$(KERNEL_LABEL).patch \
@@ -141,9 +143,9 @@ HS7810A_PATCHES_24 = $(COMMON_PATCHES_24) \
 		linux-sh4-hs7810a_setup_stm24_$(KERNEL_LABEL).patch \
 		linux-sh4-stmmac_stm24_$(KERNEL_LABEL).patch \
 		$(if $(P0209),linux-sh4-i2c-stm-downgrade_stm24_$(KERNEL_LABEL).patch)
-ifeq ($(IMAGE), $(filter $(IMAGE), neutrino neutrino-wlandriver titan titan-wlandriver))
-HS7810A_PATCHES_24 += linux-sh4-hs7810a_mtdconcat_stm24_$(KERNEL_LABEL).patch
-endif
+#ifeq ($(IMAGE), $(filter $(IMAGE), neutrino neutrino-wlandriver titan titan-wlandriver))
+#HS7810A_PATCHES_24 += linux-sh4-hs7810a_mtdconcat_stm24_$(KERNEL_LABEL).patch
+#endif
 
 HS7819_PATCHES_24 = $(COMMON_PATCHES_24) \
 		linux-sh4-lmb_stm24_$(KERNEL_LABEL).patch \
@@ -203,51 +205,51 @@ CUBEREVO_PATCHES_24 = $(COMMON_PATCHES_24) \
 		linux-sh4-cuberevo_setup_stm24_$(KERNEL_LABEL).patch \
 		linux-sh4-i2c-st40-pio_stm24_$(KERNEL_LABEL).patch \
 		linux-sh4-cuberevo_rtl8201_stm24_$(KERNEL_LABEL).patch
-ifeq ($(IMAGE), $(filter $(IMAGE), neutrino neutrino-wlandriver titan titan-wlandriver))
-CUBEREVO_PATCHES_24 += linux-sh4-cuberevo_mtdconcat_stm24_$(KERNEL_LABEL).patch
-endif
+#ifeq ($(IMAGE), $(filter $(IMAGE), neutrino neutrino-wlandriver titan titan-wlandriver))
+#CUBEREVO_PATCHES_24 += linux-sh4-cuberevo_mtdconcat_stm24_$(KERNEL_LABEL).patch
+#endif
 
 CUBEREVO_MINI_PATCHES_24 = $(COMMON_PATCHES_24) \
 		linux-sh4-cuberevo_mini_setup_stm24_$(KERNEL_LABEL).patch \
 		linux-sh4-i2c-st40-pio_stm24_$(KERNEL_LABEL).patch \
 		linux-sh4-cuberevo_rtl8201_stm24_$(KERNEL_LABEL).patch
-ifeq ($(IMAGE), $(filter $(IMAGE), neutrino neutrino-wlandriver titan titan-wlandriver))
-CUBEREVO_MINI_PATCHES_24 += linux-sh4-cuberevo_mtdconcat_stm24_$(KERNEL_LABEL).patch
-endif
+#ifeq ($(IMAGE), $(filter $(IMAGE), neutrino neutrino-wlandriver titan titan-wlandriver))
+#CUBEREVO_MINI_PATCHES_24 += linux-sh4-cuberevo_mtdconcat_stm24_$(KERNEL_LABEL).patch
+#endif
 
 CUBEREVO_MINI2_PATCHES_24 = $(COMMON_PATCHES_24) \
 		linux-sh4-cuberevo_mini2_setup_stm24_$(KERNEL_LABEL).patch \
 		linux-sh4-i2c-st40-pio_stm24_$(KERNEL_LABEL).patch \
 		linux-sh4-cuberevo_rtl8201_stm24_$(KERNEL_LABEL).patch
-ifeq ($(IMAGE), $(filter $(IMAGE), neutrino neutrino-wlandriver titan titan-wlandriver))
-CUBEREVO_MINI2_PATCHES_24 += linux-sh4-cuberevo_mtdconcat_stm24_$(KERNEL_LABEL).patch
-endif
+#ifeq ($(IMAGE), $(filter $(IMAGE), neutrino neutrino-wlandriver titan titan-wlandriver))
+#CUBEREVO_MINI2_PATCHES_24 += linux-sh4-cuberevo_mtdconcat_stm24_$(KERNEL_LABEL).patch
+#endif
 
 CUBEREVO_MINI_FTA_PATCHES_24 = $(COMMON_PATCHES_24) \
 		linux-sh4-cuberevo_setup_stm24_$(KERNEL_LABEL).patch \
 		linux-sh4-i2c-st40-pio_stm24_$(KERNEL_LABEL).patch \
 		linux-sh4-cuberevo_rtl8201_stm24_$(KERNEL_LABEL).patch \
 		$(if $(P0217),linux-sh4-cuberevo_250hd_sound_stm24_$(KERNEL_LABEL).patch)
-ifeq ($(IMAGE), $(filter $(IMAGE), neutrino neutrino-wlandriver titan titan-wlandriver))
-CUBEREVO_MINI_FTA_PATCHES_24 += linux-sh4-cuberevo_mtdconcat_stm24_$(KERNEL_LABEL).patch
-endif
+#ifeq ($(IMAGE), $(filter $(IMAGE), neutrino neutrino-wlandriver titan titan-wlandriver))
+#CUBEREVO_MINI_FTA_PATCHES_24 += linux-sh4-cuberevo_mtdconcat_stm24_$(KERNEL_LABEL).patch
+#endif
 
 CUBEREVO_250HD_PATCHES_24 = $(COMMON_PATCHES_24) \
 		linux-sh4-cuberevo_250hd_setup_stm24_$(KERNEL_LABEL).patch \
 		linux-sh4-i2c-st40-pio_stm24_$(KERNEL_LABEL).patch \
 		linux-sh4-cuberevo_rtl8201_stm24_$(KERNEL_LABEL).patch \
 		$(if $(P0217),linux-sh4-cuberevo_250hd_sound_stm24_$(KERNEL_LABEL).patch)
-ifeq ($(IMAGE), $(filter $(IMAGE), neutrino neutrino-wlandriver titan titan-wlandriver))
-CUBEREVO_250HD_PATCHES_24 += linux-sh4-cuberevo_mtdconcat_stm24_$(KERNEL_LABEL).patch
-endif
+#ifeq ($(IMAGE), $(filter $(IMAGE), neutrino neutrino-wlandriver titan titan-wlandriver))
+#CUBEREVO_250HD_PATCHES_24 += linux-sh4-cuberevo_mtdconcat_stm24_$(KERNEL_LABEL).patch
+#endif
 
 CUBEREVO_2000HD_PATCHES_24 = $(COMMON_PATCHES_24) \
 		linux-sh4-cuberevo_2000hd_setup_stm24_$(KERNEL_LABEL).patch \
 		linux-sh4-i2c-st40-pio_stm24_$(KERNEL_LABEL).patch \
 		linux-sh4-cuberevo_rtl8201_stm24_$(KERNEL_LABEL).patch
-ifeq ($(IMAGE), $(filter $(IMAGE), neutrino neutrino-wlandriver titan titan-wlandriver))
-CUBEREVO_2000HD_PATCHES_24 += linux-sh4-cuberevo_mtdconcat_stm24_$(KERNEL_LABEL).patch
-endif
+#ifeq ($(IMAGE), $(filter $(IMAGE), neutrino neutrino-wlandriver titan titan-wlandriver))
+#CUBEREVO_2000HD_PATCHES_24 += linux-sh4-cuberevo_mtdconcat_stm24_$(KERNEL_LABEL).patch
+#endif
 
 CUBEREVO_9500HD_PATCHES_24 = $(COMMON_PATCHES_24) \
 		linux-sh4-cuberevo_9500hd_setup_stm24_$(KERNEL_LABEL).patch \
@@ -258,9 +260,9 @@ CUBEREVO_3000HD_PATCHES_24 = $(COMMON_PATCHES_24) \
 		linux-sh4-cuberevo_3000hd_setup_stm24_$(KERNEL_LABEL).patch \
 		linux-sh4-i2c-st40-pio_stm24_$(KERNEL_LABEL).patch \
 		linux-sh4-cuberevo_rtl8201_stm24_$(KERNEL_LABEL).patch
-ifeq ($(IMAGE), $(filter $(IMAGE), neutrino neutrino-wlandriver titan titan-wlandriver))
-CUBEREVO_3000HD_PATCHES_24 += linux-sh4-cuberevo_mtdconcat_stm24_$(KERNEL_LABEL).patch
-endif
+#ifeq ($(IMAGE), $(filter $(IMAGE), neutrino neutrino-wlandriver titan titan-wlandriver))
+#CUBEREVO_3000HD_PATCHES_24 += linux-sh4-cuberevo_mtdconcat_stm24_$(KERNEL_LABEL).patch
+#endif
 
 VITAMIN_HD5000_PATCHES_24 = $(COMMON_PATCHES_24) \
 		linux-sh4-lmb_stm24_$(KERNEL_LABEL).patch \
