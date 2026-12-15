@@ -21,6 +21,7 @@ TITAN_DEPS    += $(D)/libcurl
 TITAN_DEPS    += $(D)/alsa_utils
 TITAN_DEPS    += $(D)/alsa_lib
 TITAN_DEPS    += $(D)/titan-e2iplayer-deps
+TITAN_DEPS    += $(D)/titan-fbread
 
 T_CPPFLAGS    += -DSH4
 #T_CPPFLAGS    += -DSH4NEW
@@ -535,3 +536,27 @@ $(D)/titan-e2iplayer-deps-clean:
 	rm -f $(TARGET_DIR)/usr/bin/lsdir
 	rm -f $(TARGET_DIR)/usr/bin/f4mdump
 
+
+#
+# titan-fbread (Samsung SPF USB display driver)
+#
+$(D)/titan-fbread: $(D)/bootstrap $(D)/libusb $(D)/libjpeg $(D)/libpng $(D)/zlib $(D)/titan.do_prepare
+	$(START_BUILD)
+	$(SILENT)export PATH=$(hostprefix)/bin:$(PATH); \
+	set -e; \
+	mkdir -p $(TARGET_DIR)/sbin; \
+	$(TARGET)-gcc -Os -DSH4 -Wall $(TARGET_CFLAGS) \
+		-I$(TARGET_DIR)/usr/include \
+		-I$(TARGET_DIR)/usr/include/libusb-1.0 \
+		-I$(TARGET_DIR)/usr/include/libpng16 \
+		$(TARGET_LDFLAGS) -L$(TARGET_DIR)/usr/lib -L$(TARGET_DIR)/lib \
+		-Wl,-rpath,/usr/lib -Wl,-rpath-link,$(TARGET_DIR)/usr/lib \
+		$(SOURCE_DIR)/svn/tools/fbread/fbread.c \
+		-o $(TARGET_DIR)/sbin/fbread \
+		-lusb-1.0 -ljpeg -lpng -lz -lpthread; \
+	$(TARGET)-strip $(TARGET_DIR)/sbin/fbread
+	$(TOUCH)
+
+$(D)/titan-fbread-clean:
+	rm -f $(D)/titan-fbread
+	rm -f $(TARGET_DIR)/sbin/fbread
