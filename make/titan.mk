@@ -205,17 +205,18 @@ $(D)/titan.do_prepare: | $(TITAN_DEPS)
 	echo "===================="; \
 	echo; \
 	echo "Repository : "$$REPO; \
-	[ -d "$(ARCHIVE)/titan.svn" ] || \
-	(mkdir $(ARCHIVE)/titan.svn; \
+	[ -d "$(ARCHIVE)/titan.svn/svn" ] || \
+	(rm -rf $(ARCHIVE)/titan.svn; mkdir -p $(ARCHIVE)/titan.svn; \
 	cd $(ARCHIVE)/titan.svn; \
 	echo -n "Retrieving Titan svn..."; \
-	svn checkout --username=buildbin --password=buildbin $(REPO_TITAN) -q; \
+	svn checkout --ignore-externals --username=buildbin --password=buildbin $(REPO_TITAN) -q || true; \
 	echo " done.";); \
-	[ -d "$(ARCHIVE)/titan.svn" ] && \
+	[ -d "$(ARCHIVE)/titan.svn/svn" ] && \
 	(cd $(ARCHIVE)/titan.svn/svn; \
 	echo -n "Updating archived Titan svn..."; \
-	svn update --username=buildbin --password=buildbin -q || true; \
+	svn update --ignore-externals --username=buildbin --password=buildbin -q || true; \
 	echo " done.";); \
+	mkdir -p $(SOURCE_DIR); \
 	echo -n "Copying local svn content to build environment..."; \
 	cp -ra $(ARCHIVE)/titan.svn/svn $(SOURCE_DIR)/svn; \
 	echo " done."; \
