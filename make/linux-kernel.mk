@@ -418,10 +418,10 @@ ifeq ($(OPTIMIZATIONS), $(filter $(OPTIMIZATIONS), kerneldebug debug))
 	$(SILENT)cp $(KERNEL_DIR)/.config.tmp $(KERNEL_DIR)/.config
 	$(SILENT)echo "# CONFIG_DYNAMIC_DEBUG is not set" >> $(KERNEL_DIR)/.config
 	$(SILENT)grep -v "CONFIG_KALLSYMS" "$(KERNEL_DIR)/.config" > $(KERNEL_DIR)/.config.tmp
-	$(SILENT)echo "# CONFIG_KALLSYMS_EXTRA_PASS is not set" >> $(KERNEL_DIR)/.config
 	$(SILENT)cp $(KERNEL_DIR)/.config.tmp $(KERNEL_DIR)/.config
 	$(SILENT)echo "CONFIG_KALLSYMS=y" >> $(KERNEL_DIR)/.config
 	$(SILENT)echo "CONFIG_KALLSYMS_ALL=y" >> $(KERNEL_DIR)/.config
+	$(SILENT)echo "# CONFIG_KALLSYMS_EXTRA_PASS is not set" >> $(KERNEL_DIR)/.config
 endif
 ifeq ($(IMAGE), $(filter $(IMAGE), enigma2-wlandriver neutrino-wlandriver titan-wlandriver))
 	@echo "Configuring kernel for wireless LAN."
