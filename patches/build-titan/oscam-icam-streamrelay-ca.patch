@@ -1,0 +1,12 @@
+--- a/module-dvbapi.c
++++ b/module-dvbapi.c
+@@ -1625,7 +1625,7 @@ static void dvbapi_write_cw(int32_t demux_id, uchar *cw, int32_t idx, int32_t pid,
+ 			if(ca_fd[i] <= 0)
+ 				{ continue; }
+ 
+-			if(dvbapi_ioctl(ca_fd[i], CA_SET_DESCR, &ca_descr) < 0)
++			if(!chk_ctab_ex(demux[demux_id].ECMpids[pid].CAID, &cfg.stream_relay_ctab) && dvbapi_ioctl(ca_fd[i], CA_SET_DESCR, &ca_descr) < 0)
+ 				{ cs_log("Error CA_SET_DESCR"); }
+ 		}
+ 	}
+
