@@ -195,7 +195,7 @@ ifeq ($(MEDIAFW), $(filter $(MEDIAFW), eplayer3 gst-explayer3))
 TITAN_PATCH += build-titan/titan-$(TITAN_VER)_exteplayer3.patch
 endif
 
-$(D)/titan.do_prepare: | $(TITAN_DEPS)
+$(D)/titan.do_prepare: $(D)/bootstrap
 	REPO=$(REPO_TITAN); \
 	HEAD="master"; \
 	rm -rf $(SOURCE_DIR)/svn; \
