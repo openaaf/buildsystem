@@ -595,7 +595,7 @@ $(D)/titan-plugin-emus-oscam: $(D)/bootstrap $(D)/openssl $(D)/libusb $(D)/libdv
 	sed -i 's|^CONFIG_MODULE_SCAM=n|#CONFIG_MODULE_SCAM=y|' $(BUILD_TMP)/titan-oscam/git/config.sh; \
 	sed -i 's|^CONFIG_MODULE_STREAMRELAY=n|#CONFIG_MODULE_STREAMRELAY=y|' $(BUILD_TMP)/titan-oscam/git/config.sh; \
 	EXTRA_DBG_FLAGS=""; \
-	if [ "$(OPTIMIZATIONS)" = "kerneldebug" ] || [ "$(OPTIMIZATIONS)" = "debug" ]; then \
+	if [ "$(OPTIMIZATIONS)" = "debug" ]; then \
 		EXTRA_DBG_FLAGS="-g -O2"; \
 		patch -d $(BUILD_TMP)/titan-oscam/git -p1 < $(PATCHES)/build-titan/oscam-icam-streamrelay-debug.patch; \
 	fi; \
