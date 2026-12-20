@@ -209,7 +209,7 @@ $(D)/titan.do_prepare: | $(TITAN_DEPS)
 	(rm -rf $(ARCHIVE)/titan.svn; mkdir -p $(ARCHIVE)/titan.svn; \
 	cd $(ARCHIVE)/titan.svn; \
 	echo -n "Retrieving Titan svn..."; \
-	svn checkout --ignore-externals --username=buildbin --password=buildbin $(REPO_TITAN) -q || true; \
+	svn checkout --ignore-externals --username=buildbin --password=buildbin $(REPO_TITAN); \
 	echo " done.";); \
 	[ -d "$(ARCHIVE)/titan.svn/svn" ] && \
 	(cd $(ARCHIVE)/titan.svn/svn; \
