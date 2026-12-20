@@ -214,7 +214,7 @@ $(D)/titan.do_prepare: | $(TITAN_DEPS)
 	[ -d "$(ARCHIVE)/titan.svn" ] && \
 	(cd $(ARCHIVE)/titan.svn/svn; \
 	echo -n "Updating archived Titan svn..."; \
-	svn update --username=buildbin --password=buildbin -q; \
+	svn update --username=buildbin --password=buildbin -q || true; \
 	echo " done.";); \
 	echo -n "Copying local svn content to build environment..."; \
 	cp -ra $(ARCHIVE)/titan.svn/svn $(SOURCE_DIR)/svn; \
