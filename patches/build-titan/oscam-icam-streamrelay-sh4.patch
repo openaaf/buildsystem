@@ -1,0 +1,46 @@
+--- a/module-streamrelay.c	2026-12-20 13:36:04.443397531 +0100
++++ b/module-streamrelay.c	2026-12-20 23:18:36.805600589 +0100
+@@ -156,6 +156,24 @@
+ }
+ #endif // MODULE_RADEGAST
+ 
++static uint8_t active_oe[STREAM_SERVER_MAX_CONNECTIONS];
++
++static void detect_oe_from_pes(int32_t connid, const uint8_t *p, uint16_t l)
++{
++	if (l < 6 || !key_data[connid].key[EVEN] || !key_data[connid].key[ODD])
++		{ return; }
++	uint8_t t0[184], t1[184];
++	struct dvbcsa_bs_batch_s b0[2] = {{t0, l}, {NULL, 0}}, b1[2] = {{t1, l}, {NULL, 0}};
++	memcpy(t0, p, l);
++	memcpy(t1, p, l);
++	dvbcsa_bs_decrypt(key_data[connid].key[EVEN], b0, 184);
++	dvbcsa_bs_decrypt(key_data[connid].key[ODD], b1, 184);
++	if (t0[0] == 0 && t0[1] == 0 && t0[2] == 1)
++		{ active_oe[connid] = EVEN; }
++	else if (t1[0] == 0 && t1[1] == 0 && t1[2] == 1)
++		{ active_oe[connid] = ODD; }
++}
++
+ static void write_cw(ECM_REQUEST *er, int32_t connid)
+ {
+ #if DVBCSA_KEY_ECM
+@@ -675,8 +693,17 @@
+ 			continue;
+ 		}
+ #endif // MODULE_RADEGAST
+-		if ((tsHeader & 0xC0) == 0)
++		uint16_t cur_pid = (tsHeader & 0x1FFF00) >> 8;
++		if (cur_pid == 0x0000 || cur_pid == data->pmt_pid || cur_pid == data->ecm_pid || cur_pid == 0x0014 || cur_pid == 0x1FFF)
+ 			{ continue; }
++		if ((tsHeader & 0xC0) == 0)
++		{
++			if (cur_pid == data->pcr_pid && (tsHeader & 0x400000) && (packetSize - offset) >= 6)
++			{
++				detect_oe_from_pes(data->connid, &stream_buf[i + offset], packetSize - offset);
++			}
++			tsHeader |= (active_oe[data->connid] == ODD ? 0xC0 : 0x80);
++		}
+ 
+ 		stream_buf[i + 3] &= 0x3f; // consider it decrypted now
+ 		oddeven = (tsHeader & 0xC0) == 0xC0 ? ODD: EVEN;
