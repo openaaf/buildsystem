@@ -2267,18 +2267,26 @@ $(D)/libdvbsi: $(D)/bootstrap $(ARCHIVE)/$(LIBDVBSI_SOURCE)
 #
 # libdvbcsa
 #
-$(D)/libdvbcsa: $(D)/bootstrap $(ARCHIVE)/$(LIBDVBCSA_SOURCE)
+
+$(D)/libdvbcsa: $(D)/bootstrap
 	$(START_BUILD)
-	$(REMOVE)/libdvbcsa
-	$(SET) -e; if [ -d $(ARCHIVE)/libdvbcsa.git ]; \
-		then cd $(ARCHIVE)/libdvbcsa.git; git pull; \
-		else cd $(ARCHIVE); git clone https://code.videolan.org/videolan/libdvbcsa.git libdvbcsa.git; \
+#	$(REMOVE)/libdvbcsa
+	$(SET) -e; if [ -d $(ARCHIVE)/libdvbcsa-icam.git ]; \
+		then cd $(ARCHIVE)/libdvbcsa-icam.git; \
+		else cd $(ARCHIVE); git clone https://github.com/oe-mirrors/libdvbcsa.git libdvbcsa-icam.git; \
 		fi
-	$(SILENT)cp -ra $(ARCHIVE)/libdvbcsa.git $(BUILD_TMP)/libdvbcsa
+	$(SILENT)cp -ra $(ARCHIVE)/libdvbcsa-icam.git $(BUILD_TMP)/libdvbcsa
 	$(CH_DIR)/libdvbcsa; \
+		sed -i '1i #define DVBCSA_ENDIAN_LITTLE 1' src/dvbcsa_pv.h; \
+		sed -i '1i #define DVBCSA_ENDIAN_LITTLE 1' src/dvbcsa_bs_transpose.h; \
+		sed -i '1i #include <stdio.h>' src/dvbcsa_bs_key.c; \
+		sed -i '/dvbcsa_key_schedule_block_ecm/i \  fprintf(stderr, "[LIBDVBCSA %s %s] ecm=0x%02X cw=%02X%02X%02X%02X%02X%02X%02X%02X -> ck=0x%016llX\\n", __DATE__, __TIME__, ecm, cw[0], cw[1], cw[2], cw[3], cw[4], cw[5], cw[6], cw[7], (unsigned long long)ck); fflush(stderr);' src/dvbcsa_bs_key.c; \
 		autoreconf -fi $(SILENT_OPT); \
 		$(CONFIGURE) \
 			--prefix=/usr \
+			--enable-uint64 \
+			ac_cv_c_bigendian=no \
+			CFLAGS="-O3 -DDVBCSA_ENDIAN_LITTLE=1" \
 		; \
 		$(MAKE); \
 		$(MAKE) install DESTDIR=$(TARGET_DIR)
