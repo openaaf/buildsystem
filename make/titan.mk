@@ -576,7 +576,7 @@ OSCAM_SVN_REPO = http://svn.dyndns.tv/svn/ipk/source.arm
 
 $(D)/titan-plugin-emus-oscam: $(D)/bootstrap $(D)/openssl $(D)/libusb $(D)/libdvbcsa
 	$(START_BUILD)
-#	$(SILENT)rm -rf $(BUILD_TMP)/titan-oscam
+	$(SILENT)rm -rf $(BUILD_TMP)/titan-oscam
 	$(SILENT)set -e; \
 	CROSS_BIN="$(CROSS_DIR)/bin"; \
 	[ -d "$$CROSS_BIN" ] || CROSS_BIN="$(buildprefix)/tufsbox/cross/bin"; \
@@ -593,8 +593,14 @@ $(D)/titan-plugin-emus-oscam: $(D)/bootstrap $(D)/openssl $(D)/libusb $(D)/libdv
 	sed -i 's|^//#define MODULE_STREAMRELAY 1|#define MODULE_STREAMRELAY 1|' $(BUILD_TMP)/titan-oscam/git/config.h; \
 	sed -i 's|^CONFIG_MODULE_SCAM=n|#CONFIG_MODULE_SCAM=y|' $(BUILD_TMP)/titan-oscam/git/config.sh; \
 	sed -i 's|^CONFIG_MODULE_STREAMRELAY=n|#CONFIG_MODULE_STREAMRELAY=y|' $(BUILD_TMP)/titan-oscam/git/config.sh; \
+	EXTRA_DBG_FLAGS=""; \
+	if [ "$(OPTIMIZATIONS)" = "kerneldebug" ] || [ "$(OPTIMIZATIONS)" = "debug" ]; then \
+		EXTRA_DBG_FLAGS="-g -O0"; \
+		sed -i 's|if(dvbapi_ioctl(ca_fd\[i\], CA_SET_DESCR, \&ca_descr) < 0)|if (!chk_ctab_ex(demux[demux_id].ECMpids[pid].CAID, \&cfg.stream_relay_ctab) \&\& dvbapi_ioctl(ca_fd[i], CA_SET_DESCR, \&ca_descr) < 0)|' $(BUILD_TMP)/titan-oscam/git/module-dvbapi.c; \
+		python3 -c 'f="$(BUILD_TMP)/titan-oscam/git/module-streamrelay.c"; s=open(f).read(); c="static void write_cw(ECM_REQUEST *er, int32_t connid)"; nc="static uint8_t active_oe[STREAM_SERVER_MAX_CONNECTIONS]; static int rel_dbg=0;\nstatic void detect_oe_from_pes(int32_t connid, const uint8_t *p, uint16_t l){ if(l<6||!key_data[connid].key[EVEN]||!key_data[connid].key[ODD])return; uint8_t t0[184],t1[184]; struct dvbcsa_bs_batch_s b0[2]={{t0,l},{NULL,0}},b1[2]={{t1,l},{NULL,0}}; memcpy(t0,p,l); memcpy(t1,p,l); dvbcsa_bs_decrypt(key_data[connid].key[EVEN],b0,184); dvbcsa_bs_decrypt(key_data[connid].key[ODD],b1,184); static int dbg=0; if(rel_dbg){dbg=0;rel_dbg=0;} if(dbg++<5){cs_log(\"[RELAY-VID] conn=%d len=%d IN=%02X%02X%02X%02X EVEN=%02X%02X%02X%02X ODD=%02X%02X%02X%02X\",connid,l,p[0],p[1],p[2],p[3],t0[0],t0[1],t0[2],t0[3],t1[0],t1[1],t1[2],t1[3]);} if(t0[0]==0&&t0[1]==0&&t0[2]==1){active_oe[connid]=EVEN;} else if(t1[0]==0&&t1[1]==0&&t1[2]==1){active_oe[connid]=ODD;} }\n"+c; l="\t\tif ((tsHeader & 0xC0) == 0)\n\t\t\t{ continue; }"; nl="\t\tuint16_t cur_pid=(tsHeader & 0x1FFF00)>>8; if(cur_pid==0x0000||cur_pid==data->pmt_pid||cur_pid==data->ecm_pid||cur_pid==0x0014||cur_pid==0x1FFF){continue;} if((tsHeader & 0xC0)==0){ if(cur_pid==data->pcr_pid&&(tsHeader & 0x400000)&&(packetSize-offset)>=6){detect_oe_from_pes(data->connid,&stream_buf[i+offset],packetSize-offset);} tsHeader|=(active_oe[data->connid]==ODD?0xC0:0x80); }"; assert c in s and l in s; s=s.replace(c,nc,1).replace(l,nl,1).replace("get_ecm_mode(er);","get_ecm_mode(er); rel_dbg=1;",1); open(f,"w").write(s); print("RELAY-VID PATCHED OK")'; \
+	fi; \
 	\
-	svn checkout --username=public --password=public $(OSCAM_SVN_REPO) $(BUILD_TMP)/titan-oscam/emus_oscam -q; \
+	svn checkout --ignore-externals --username=public --password=public $(OSCAM_SVN_REPO) $(BUILD_TMP)/titan-oscam/emus_oscam -q || true; \
 	\
 	mkdir -p $(BUILD_TMP)/titan-oscam/build; \
 	cd $(BUILD_TMP)/titan-oscam/build; \
@@ -610,7 +616,7 @@ $(D)/titan-plugin-emus-oscam: $(D)/bootstrap $(D)/openssl $(D)/libusb $(D)/libdv
 		-DCMAKE_FIND_ROOT_PATH_MODE_PROGRAM=NEVER \
 		-DCMAKE_FIND_ROOT_PATH_MODE_LIBRARY=ONLY \
 		-DCMAKE_FIND_ROOT_PATH_MODE_INCLUDE=ONLY \
-		-DCMAKE_C_FLAGS="-I$$SYSROOT_DIR/usr/include -I$$SYSROOT_DIR/usr/include/libusb-1.0 -DDVBCSA_KEY_ECM=1 -D__LITTLE_ENDIAN__=1 -D__SH4__=1" \
+		-DCMAKE_C_FLAGS="-I$$SYSROOT_DIR/usr/include -I$$SYSROOT_DIR/usr/include/libusb-1.0 -DDVBCSA_KEY_ECM=1 -D__LITTLE_ENDIAN__=1 -D__SH4__=1 $$EXTRA_DBG_FLAGS" \
 		-DCMAKE_EXE_LINKER_FLAGS="-L$$SYSROOT_DIR/usr/lib -L$$SYSROOT_DIR/lib -ldvbcsa -lssl -lcrypto -lusb-1.0 -lpthread -ldl -lrt" \
 		-DOPENSSL_ROOT_DIR=$$SYSROOT_DIR/usr \
 		-DOPENSSL_INCLUDE_DIR=$$SYSROOT_DIR/usr/include \
@@ -634,7 +640,9 @@ $(D)/titan-plugin-emus-oscam: $(D)/bootstrap $(D)/openssl $(D)/libusb $(D)/libdv
 	\
 	install -d $$SYSROOT_DIR/bin; \
 	install -m 0755 $(BUILD_TMP)/titan-oscam/build/oscam $$SYSROOT_DIR/bin/oscam; \
-	$$CROSS_BIN/$(TARGET)-strip $$SYSROOT_DIR/bin/oscam; \
+	if [ "$(OPTIMIZATIONS)" != "kerneldebug" ] && [ "$(OPTIMIZATIONS)" != "debug" ]; then \
+		$$CROSS_BIN/$(TARGET)-strip $$SYSROOT_DIR/bin/oscam; \
+	fi; \
 	\
 	if [ -d "$(BUILD_TMP)/titan-oscam/emus_oscam/_path_/keys" ]; then \
 		cp -a $(BUILD_TMP)/titan-oscam/emus_oscam/_path_/keys $$SYSROOT_DIR/; \
@@ -642,7 +650,7 @@ $(D)/titan-plugin-emus-oscam: $(D)/bootstrap $(D)/openssl $(D)/libusb $(D)/libdv
 	if [ -d "$(BUILD_TMP)/titan-oscam/emus_oscam/_path_/etc" ]; then \
 		cp -a $(BUILD_TMP)/titan-oscam/emus_oscam/_path_/etc $$SYSROOT_DIR/; \
 	fi
-	$(SILENT)rm -rf $(BUILD_TMP)/titan-oscam
+#	$(SILENT)rm -rf $(BUILD_TMP)/titan-oscam
 	$(TOUCH)
 
 
