@@ -1,16 +1,13 @@
 --- a/module-streamrelay.c	2026-12-20 13:36:04.443397531 +0100
-+++ b/module-streamrelay.c	2026-12-20 18:48:37.496003994 +0100
-@@ -156,12 +156,39 @@
++++ b/module-streamrelay.c	2026-12-21 01:23:01.918326994 +0100
+@@ -156,12 +156,33 @@
  }
  #endif // MODULE_RADEGAST
  
-+static uint8_t active_oe[STREAM_SERVER_MAX_CONNECTIONS];
-+static int rel_dbg = 0;
-+
++static uint8_t active_oe[STREAM_SERVER_MAX_CONNECTIONS]; static int rel_dbg=0;
 +static void detect_oe_from_pes(int32_t connid, const uint8_t *p, uint16_t l)
 +{
-+	if (l < 6 || !key_data[connid].key[EVEN] || !key_data[connid].key[ODD])
-+		{ return; }
++	if (l < 6 || !key_data[connid].key[EVEN] || !key_data[connid].key[ODD]) { return; }
 +	uint8_t t0[184], t1[184];
 +	struct dvbcsa_bs_batch_s b0[2] = {{t0, l}, {NULL, 0}}, b1[2] = {{t1, l}, {NULL, 0}};
 +	memcpy(t0, p, l);
@@ -24,10 +21,8 @@
 +		cs_log("[RELAY-VID] conn=%d len=%d IN=%02X%02X%02X%02X EVEN=%02X%02X%02X%02X ODD=%02X%02X%02X%02X",
 +			connid, l, p[0], p[1], p[2], p[3], t0[0], t0[1], t0[2], t0[3], t1[0], t1[1], t1[2], t1[3]);
 +	}
-+	if (t0[0] == 0 && t0[1] == 0 && t0[2] == 1)
-+		{ active_oe[connid] = EVEN; }
-+	else if (t1[0] == 0 && t1[1] == 0 && t1[2] == 1)
-+		{ active_oe[connid] = ODD; }
++	if (t0[0] == 0 && t0[1] == 0 && t0[2] == 1) { active_oe[connid] = EVEN; }
++	else if (t1[0] == 0 && t1[1] == 0 && t1[2] == 1) { active_oe[connid] = ODD; }
 +}
 +
  static void write_cw(ECM_REQUEST *er, int32_t connid)
@@ -35,12 +30,12 @@
  #if DVBCSA_KEY_ECM
  	const uint8_t ecm = (cfg.stream_relay_ctab.ctnum == 0 && !select_csa_alt(er))
  		? 0
- 		: get_ecm_mode(er);
-+		rel_dbg = 1;
+-		: get_ecm_mode(er);
++		: get_ecm_mode(er); rel_dbg=1;
  #endif
  	if (memcmp(er->cw, "\x00\x00\x00\x00\x00\x00\x00\x00", 8) != 0)
  	{
-@@ -675,8 +702,17 @@
+@@ -675,8 +696,17 @@
  			continue;
  		}
  #endif // MODULE_RADEGAST
