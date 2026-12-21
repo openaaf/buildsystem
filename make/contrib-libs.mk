@@ -2279,7 +2279,7 @@ $(D)/libdvbcsa: $(D)/bootstrap
 	$(CH_DIR)/libdvbcsa; \
 		sed -i '1i #define DVBCSA_ENDIAN_LITTLE 1' src/dvbcsa_pv.h; \
 		sed -i '1i #define DVBCSA_ENDIAN_LITTLE 1' src/dvbcsa_bs_transpose.h
-ifeq ($(OPTIMIZATIONS), $(filter $(OPTIMIZATIONS), kerneldebug debug))
+ifeq ($(OPTIMIZATIONS), $(filter $(OPTIMIZATIONS), debug))
 	$(CH_DIR)/libdvbcsa; \
 		sed -i '1i #include <stdio.h>' src/dvbcsa_bs_key.c; \
 		sed -i '/dvbcsa_key_schedule_block_ecm/i \  fprintf(stderr, "[LIBDVBCSA %s %s] ecm=0x%02X cw=%02X%02X%02X%02X%02X%02X%02X%02X -> ck=0x%016llX\\n", __DATE__, __TIME__, ecm, cw[0], cw[1], cw[2], cw[3], cw[4], cw[5], cw[6], cw[7], (unsigned long long)ck); fflush(stderr);' src/dvbcsa_bs_key.c
@@ -2288,7 +2288,7 @@ endif
 		autoreconf -fi $(SILENT_OPT); \
 		$(CONFIGURE) \
 			--prefix=/usr \
-			--enable-uint64 \
+			--enable-uint32 \
 			ac_cv_c_bigendian=no \
 			CFLAGS="-O3 -DDVBCSA_ENDIAN_LITTLE=1" \
 		; \
