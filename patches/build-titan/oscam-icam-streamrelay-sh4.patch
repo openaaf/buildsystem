@@ -1,8 +1,8 @@
---- a/module-streamrelay.c
-+++ b/module-streamrelay.c
-@@ -165,6 +165,24 @@ static bool is_ecm_mode_supported(uint8_t ecm_mode)
- 	return false;
+--- a/module-streamrelay.c	2026-12-21 02:28:01.947238940 +0100
++++ b/module-streamrelay.c	2026-12-21 02:28:01.986238848 +0100
+@@ -156,6 +156,23 @@
  }
+ #endif // MODULE_RADEGAST
  
 +static uint8_t active_oe[STREAM_SERVER_MAX_CONNECTIONS];
 +
@@ -23,14 +23,15 @@
 +
  static void write_cw(ECM_REQUEST *er, int32_t connid)
  {
- 	if (!is_ecm_mode_supported(er->ecm_mode))
-@@ -421,8 +439,17 @@ static void process_stream_data(uint8_t *stream_buf, int32_t *stream_buf_len, ST
- 		// check if packet is scrambled
+ #if DVBCSA_KEY_ECM
+@@ -675,8 +692,17 @@
+ 			continue;
+ 		}
+ #endif // MODULE_RADEGAST
 -		if ((tsHeader & 0xC0) == 0)
--			{ continue; }
 +		uint16_t cur_pid = (tsHeader & 0x1FFF00) >> 8;
 +		if (cur_pid == 0x0000 || cur_pid == data->pmt_pid || cur_pid == data->ecm_pid || cur_pid == 0x0014 || cur_pid == 0x1FFF)
-+			{ continue; }
+ 			{ continue; }
 +		if ((tsHeader & 0xC0) == 0)
 +		{
 +			if (cur_pid == data->pcr_pid && (tsHeader & 0x400000) && (packetSize - offset) >= 8)
@@ -40,5 +41,5 @@
 +			tsHeader |= (active_oe[data->connid] == ODD ? 0xC0 : 0x80);
 +		}
  
- 		// check if cw is available
- 		if (!key_data[data->connid].key[EVEN] && !key_data[data->connid].key[ODD])
+ 		stream_buf[i + 3] &= 0x3f; // consider it decrypted now
+ 		oddeven = (tsHeader & 0xC0) == 0xC0 ? ODD: EVEN;
