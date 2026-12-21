@@ -594,11 +594,12 @@ $(D)/titan-plugin-emus-oscam: $(D)/bootstrap $(D)/openssl $(D)/libusb $(D)/libdv
 	sed -i 's|^//#define MODULE_STREAMRELAY 1|#define MODULE_STREAMRELAY 1|' $(BUILD_TMP)/titan-oscam/git/config.h; \
 	sed -i 's|^CONFIG_MODULE_SCAM=n|#CONFIG_MODULE_SCAM=y|' $(BUILD_TMP)/titan-oscam/git/config.sh; \
 	sed -i 's|^CONFIG_MODULE_STREAMRELAY=n|#CONFIG_MODULE_STREAMRELAY=y|' $(BUILD_TMP)/titan-oscam/git/config.sh; \
-	patch -d $(BUILD_TMP)/titan-oscam/git -p1 < $(PATCHES)/build-titan/oscam-icam-streamrelay-sh4.patch; \
-	EXTRA_DBG_FLAGS=""; \
+	EXTRA_DBG_FLAGS="-O2"; \
 	if [ "$(OPTIMIZATIONS)" = "debug" ]; then \
 		EXTRA_DBG_FLAGS="-g -O2"; \
-		patch -d $(BUILD_TMP)/titan-oscam/git -p1 < $(PATCHES)/build-titan/oscam-icam-streamrelay-debug.patch; \
+		patch -d $(BUILD_TMP)/titan-oscam/git -p1 < $(PATCHES)/build-titan/oscam-icam-streamrelay-sh4-debug.patch; \
+	else \
+		patch -d $(BUILD_TMP)/titan-oscam/git -p1 < $(PATCHES)/build-titan/oscam-icam-streamrelay-sh4.patch; \
 	fi; \
 	\
 	svn checkout --ignore-externals --username=public --password=public $(OSCAM_SVN_REPO) $(BUILD_TMP)/titan-oscam/emus_oscam -q || true; \

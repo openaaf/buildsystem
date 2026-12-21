@@ -1,21 +1,20 @@
---- a/module-streamrelay.c	2026-12-20 13:36:04.443397531 +0100
-+++ b/module-streamrelay.c	2026-12-20 23:18:36.805600589 +0100
-@@ -156,6 +156,24 @@
+--- a/module-streamrelay.c
++++ b/module-streamrelay.c
+@@ -165,6 +165,24 @@ static bool is_ecm_mode_supported(uint8_t ecm_mode)
+ 	return false;
  }
- #endif // MODULE_RADEGAST
  
 +static uint8_t active_oe[STREAM_SERVER_MAX_CONNECTIONS];
 +
 +static void detect_oe_from_pes(int32_t connid, const uint8_t *p, uint16_t l)
 +{
-+	if (l < 6 || !key_data[connid].key[EVEN] || !key_data[connid].key[ODD])
-+		{ return; }
-+	uint8_t t0[184], t1[184];
-+	struct dvbcsa_bs_batch_s b0[2] = {{t0, l}, {NULL, 0}}, b1[2] = {{t1, l}, {NULL, 0}};
-+	memcpy(t0, p, l);
-+	memcpy(t1, p, l);
-+	dvbcsa_bs_decrypt(key_data[connid].key[EVEN], b0, 184);
-+	dvbcsa_bs_decrypt(key_data[connid].key[ODD], b1, 184);
++	if (l < 8 || !key_data[connid].key[EVEN] || !key_data[connid].key[ODD]) { return; }
++	uint8_t t0[8], t1[8];
++	struct dvbcsa_bs_batch_s b0[2] = {{t0, 8}, {NULL, 0}}, b1[2] = {{t1, 8}, {NULL, 0}};
++	memcpy(t0, p, 8);
++	memcpy(t1, p, 8);
++	dvbcsa_bs_decrypt(key_data[connid].key[EVEN], b0, 8);
++	dvbcsa_bs_decrypt(key_data[connid].key[ODD], b1, 8);
 +	if (t0[0] == 0 && t0[1] == 0 && t0[2] == 1)
 +		{ active_oe[connid] = EVEN; }
 +	else if (t1[0] == 0 && t1[1] == 0 && t1[2] == 1)
@@ -24,23 +23,22 @@
 +
  static void write_cw(ECM_REQUEST *er, int32_t connid)
  {
- #if DVBCSA_KEY_ECM
-@@ -675,8 +693,17 @@
- 			continue;
- 		}
- #endif // MODULE_RADEGAST
+ 	if (!is_ecm_mode_supported(er->ecm_mode))
+@@ -421,8 +439,17 @@ static void process_stream_data(uint8_t *stream_buf, int32_t *stream_buf_len, ST
+ 		// check if packet is scrambled
 -		if ((tsHeader & 0xC0) == 0)
+-			{ continue; }
 +		uint16_t cur_pid = (tsHeader & 0x1FFF00) >> 8;
 +		if (cur_pid == 0x0000 || cur_pid == data->pmt_pid || cur_pid == data->ecm_pid || cur_pid == 0x0014 || cur_pid == 0x1FFF)
- 			{ continue; }
++			{ continue; }
 +		if ((tsHeader & 0xC0) == 0)
 +		{
-+			if (cur_pid == data->pcr_pid && (tsHeader & 0x400000) && (packetSize - offset) >= 6)
++			if (cur_pid == data->pcr_pid && (tsHeader & 0x400000) && (packetSize - offset) >= 8)
 +			{
 +				detect_oe_from_pes(data->connid, &stream_buf[i + offset], packetSize - offset);
 +			}
 +			tsHeader |= (active_oe[data->connid] == ODD ? 0xC0 : 0x80);
 +		}
  
- 		stream_buf[i + 3] &= 0x3f; // consider it decrypted now
- 		oddeven = (tsHeader & 0xC0) == 0xC0 ? ODD: EVEN;
+ 		// check if cw is available
+ 		if (!key_data[data->connid].key[EVEN] && !key_data[data->connid].key[ODD])
