@@ -642,37 +642,46 @@ $(D)/titan-plugin-emus-oscam: $(D)/bootstrap $(D)/openssl $(D)/libusb $(D)/libdv
 	sed -i "s|$$| -L$$SYSROOT_DIR/usr/lib -ldvbcsa -ldl|" CMakeFiles/oscam.dir/link.txt; \
 	$(MAKE); \
 	\
-	install -d $$SYSROOT_DIR/bin; \
-	install -m 0755 $(BUILD_TMP)/titan-oscam/build/oscam $$SYSROOT_DIR/bin/oscam; \
+	TPK_OSCAM="$$SYSROOT_DIR/tpk/oscam"; \
+	rm -rf $$TPK_OSCAM; \
+	install -d $$TPK_OSCAM/bin $$TPK_OSCAM/var; \
+	install -m 0755 $(BUILD_TMP)/titan-oscam/build/oscam $$TPK_OSCAM/bin/oscam; \
 	if [ "$(OPTIMIZATIONS)" != "kerneldebug" ] && [ "$(OPTIMIZATIONS)" != "debug" ]; then \
-		$$CROSS_BIN/$(TARGET)-strip $$SYSROOT_DIR/bin/oscam; \
+		$$CROSS_BIN/$(TARGET)-strip $$TPK_OSCAM/bin/oscam; \
 	fi; \
 	\
-	mkdir -p $$SYSROOT_DIR/var; \
 	if [ -d "$(BUILD_TMP)/titan-oscam/emus_oscam/_path_/keys" ]; then \
-		cp -a $(BUILD_TMP)/titan-oscam/emus_oscam/_path_/keys $$SYSROOT_DIR/var/; \
-		if [ -f "$$SYSROOT_DIR/var/keys/oscam.conf.oscam" ]; then \
-			sed -i 's|^stream_source_port[[:space:]]*=.*|stream_source_port            = 22222\nstream_relay_buffer_time      = 300|' $$SYSROOT_DIR/var/keys/oscam.conf.oscam; \
-			sed -i 's|^pmt_mode[[:space:]]*=.*|pmt_mode                      = 4|' $$SYSROOT_DIR/var/keys/oscam.conf.oscam; \
-			sed -i 's|^boxtype[[:space:]]*=.*|boxtype                       = duckbox|' $$SYSROOT_DIR/var/keys/oscam.conf.oscam; \
+		cp -a $(BUILD_TMP)/titan-oscam/emus_oscam/_path_/keys $$TPK_OSCAM/var/; \
+		if [ -f "$$TPK_OSCAM/var/keys/oscam.conf.oscam" ]; then \
+			sed -i 's|^stream_source_port[[:space:]]*=.*|stream_source_port            = 22222\nstream_relay_buffer_time      = 300|' $$TPK_OSCAM/var/keys/oscam.conf.oscam; \
+			sed -i 's|^pmt_mode[[:space:]]*=.*|pmt_mode                      = 4|' $$TPK_OSCAM/var/keys/oscam.conf.oscam; \
+			sed -i 's|^boxtype[[:space:]]*=.*|boxtype                       = duckbox|' $$TPK_OSCAM/var/keys/oscam.conf.oscam; \
 		fi; \
 	fi; \
 	if [ -d "$(BUILD_TMP)/titan-oscam/emus_oscam/_path_/etc" ]; then \
-		cp -a $(BUILD_TMP)/titan-oscam/emus_oscam/_path_/etc $$SYSROOT_DIR/var/; \
+		cp -a $(BUILD_TMP)/titan-oscam/emus_oscam/_path_/etc $$TPK_OSCAM/var/; \
 	fi; \
+	\
 	offset="1103"; \
 	revision=$$(git -C $(BUILD_TMP)/titan-oscam/git rev-list --no-merges --count HEAD); \
 	SVNVERSION=$$(expr $$offset + $$revision); \
+	mkdir -p $$TPK_OSCAM/CONTROL; \
 	if [ -d "$(BUILD_TMP)/titan-oscam/emus_oscam/CONTROL" ]; then \
-		cp -a $(BUILD_TMP)/titan-oscam/emus_oscam/CONTROL $$SYSROOT_DIR/; \
-		if [ -f "$$SYSROOT_DIR/CONTROL/control" ]; then \
-			sed -i "s|Description:.*|Description: Latest Version $$SVNVERSION of OScam|" $$SYSROOT_DIR/CONTROL/control; \
-			sed -i "s|Version:.*|Version: $$SVNVERSION|" $$SYSROOT_DIR/CONTROL/control; \
-			sed -i "s|Architecture:.*|Architecture: sh4|" $$SYSROOT_DIR/CONTROL/control; \
-		fi; \
+		cp -a $(BUILD_TMP)/titan-oscam/emus_oscam/CONTROL/* $$TPK_OSCAM/CONTROL/; \
+	fi; \
+	for s in preinst postinst prerm postrm; do \
+		[ -f "$(BUILD_TMP)/titan-oscam/emus_oscam/$$s" ] && cp -a "$(BUILD_TMP)/titan-oscam/emus_oscam/$$s" $$TPK_OSCAM/CONTROL/; \
+		[ -f "$$TPK_OSCAM/CONTROL/$$s" ] && chmod 0755 "$$TPK_OSCAM/CONTROL/$$s"; \
+	done; \
+	if [ -f "$$TPK_OSCAM/CONTROL/control" ]; then \
+		sed -i "s|Description:.*|Description: Latest Version $$SVNVERSION of OScam|" $$TPK_OSCAM/CONTROL/control; \
+		sed -i "s|Version:.*|Version: $$SVNVERSION|" $$TPK_OSCAM/CONTROL/control; \
+		sed -i "s|Architecture:.*|Architecture: sh4|" $$TPK_OSCAM/CONTROL/control; \
 	fi
+
 #	$(SILENT)rm -rf $(BUILD_TMP)/titan-oscam
 	$(TOUCH)
+
 
 $(D)/titan-plugin-emus-oscam-clean:
 	rm -f $(D)/titan-plugin-emus-oscam
