@@ -659,6 +659,17 @@ $(D)/titan-plugin-emus-oscam: $(D)/bootstrap $(D)/openssl $(D)/libusb $(D)/libdv
 	fi; \
 	if [ -d "$(BUILD_TMP)/titan-oscam/emus_oscam/_path_/etc" ]; then \
 		cp -a $(BUILD_TMP)/titan-oscam/emus_oscam/_path_/etc $$SYSROOT_DIR/var/; \
+	fi; \
+	offset="1103"; \
+	revision=$$(git -C $(BUILD_TMP)/titan-oscam/git rev-list --no-merges --count HEAD); \
+	SVNVERSION=$$(expr $$offset + $$revision); \
+	if [ -d "$(BUILD_TMP)/titan-oscam/emus_oscam/CONTROL" ]; then \
+		cp -a $(BUILD_TMP)/titan-oscam/emus_oscam/CONTROL $$SYSROOT_DIR/; \
+		if [ -f "$$SYSROOT_DIR/CONTROL/control" ]; then \
+			sed -i "s|Description:.*|Description: Latest Version $$SVNVERSION of OScam|" $$SYSROOT_DIR/CONTROL/control; \
+			sed -i "s|Version:.*|Version: $$SVNVERSION|" $$SYSROOT_DIR/CONTROL/control; \
+			sed -i "s|Architecture:.*|Architecture: sh4|" $$SYSROOT_DIR/CONTROL/control; \
+		fi; \
 	fi
 #	$(SILENT)rm -rf $(BUILD_TMP)/titan-oscam
 	$(TOUCH)
