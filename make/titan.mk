@@ -597,14 +597,14 @@ $(D)/titan-plugin-emus-oscam: $(D)/bootstrap $(D)/openssl $(D)/libusb $(D)/libdv
 	EXTRA_DBG_FLAGS="-O2"; \
 	if [ "$(OPTIMIZATIONS)" = "debug" ]; then \
 		EXTRA_DBG_FLAGS="-g -O2"; \
-		patch -d $(BUILD_TMP)/titan-oscam/git -p1 < $(PATCHES)/build-titan/oscam-icam-streamrelay-sh4-debug.patch; \
+#		python3 -c 'f="$(BUILD_TMP)/titan-oscam/git/module-streamrelay.c"; s=open(f).read(); c="static void write_cw(ECM_REQUEST *er, int32_t connid)"; nc="static uint8_t active_oe[STREAM_SERVER_MAX_CONNECTIONS]; static int rel_dbg=0;\nstatic void detect_oe_from_pes(int32_t connid, const uint8_t *p, uint16_t l){ if(l<6||!key_data[connid].key[EVEN]||!key_data[connid].key[ODD])return; uint8_t t0[184],t1[184]; struct dvbcsa_bs_batch_s b0[2]={{t0,l},{NULL,0}},b1[2]={{t1,l},{NULL,0}}; memcpy(t0,p,l); memcpy(t1,p,l); dvbcsa_bs_decrypt(key_data[connid].key[EVEN],b0,184); dvbcsa_bs_decrypt(key_data[connid].key[ODD],b1,184); static int dbg=0; if(rel_dbg){dbg=0;rel_dbg=0;} if(dbg++<5){cs_log(\"[RELAY-VID] conn=%d len=%d IN=%02X%02X%02X%02X EVEN=%02X%02X%02X%02X ODD=%02X%02X%02X%02X\",connid,l,p[0],p[1],p[2],p[3],t0[0],t0[1],t0[2],t0[3],t1[0],t1[1],t1[2],t1[3]);} if(t0[0]==0&&t0[1]==0&&t0[2]==1){if(active_oe[connid]!=EVEN)cs_log(\"[RELAY] switch -> EVEN\");active_oe[connid]=EVEN;} else if(t1[0]==0&&t1[1]==0&&t1[2]==1){if(active_oe[connid]!=ODD)cs_log(\"[RELAY] switch -> ODD\");active_oe[connid]=ODD;} }\n"+c; l="\t\tif ((tsHeader & 0xC0) == 0)\n\t\t\t{ continue; }"; nl="\t\tuint16_t cur_pid=(tsHeader & 0x1FFF00)>>8; if(cur_pid==0x0000||cur_pid==data->pmt_pid||cur_pid==data->ecm_pid||cur_pid==0x0014||cur_pid==0x1FFF){continue;} if((tsHeader & 0xC0)==0){ if(cur_pid==data->pcr_pid&&(tsHeader & 0x400000)&&(packetSize-offset)>=6){detect_oe_from_pes(data->connid,&stream_buf[i+offset],packetSize-offset);} tsHeader|=(active_oe[data->connid]==ODD?0xC0:0x80); }"; assert c in s and l in s; open(f,"w").write(s.replace(c,nc,1).replace(l,nl,1).replace("get_ecm_mode(er);","get_ecm_mode(er);rel_dbg=1;",1)); print("RELAY-VID DEBUG OK")'; \
+		python3 -c 'f="$(BUILD_TMP)/titan-oscam/git/module-streamrelay.c"; s=open(f).read(); c="static void write_cw(ECM_REQUEST *er, int32_t connid)"; nc="static uint8_t active_oe[STREAM_SERVER_MAX_CONNECTIONS];\nstatic void detect_oe_from_pes(int32_t connid, const uint8_t *p, uint16_t l){ if(l<6||!key_data[connid].key[EVEN]||!key_data[connid].key[ODD])return; uint8_t t0[184],t1[184]; struct dvbcsa_bs_batch_s b0[2]={{t0,l},{NULL,0}},b1[2]={{t1,l},{NULL,0}}; memcpy(t0,p,l); memcpy(t1,p,l); dvbcsa_bs_decrypt(key_data[connid].key[EVEN],b0,184); dvbcsa_bs_decrypt(key_data[connid].key[ODD],b1,184); if(t0[0]==0&&t0[1]==0&&t0[2]==1){active_oe[connid]=EVEN;} else if(t1[0]==0&&t1[1]==0&&t1[2]==1){active_oe[connid]=ODD;} }\n"+c; l="\t\tif ((tsHeader & 0xC0) == 0)\n\t\t\t{ continue; }"; nl="\t\tuint16_t cur_pid=(tsHeader & 0x1FFF00)>>8; if(cur_pid==0x0000||cur_pid==data->pmt_pid||cur_pid==data->ecm_pid||cur_pid==0x0014||cur_pid==0x1FFF){continue;} if((tsHeader & 0xC0)==0){ if(cur_pid==data->pcr_pid&&(tsHeader & 0x400000)&&(packetSize-offset)>=6){detect_oe_from_pes(data->connid,&stream_buf[i+offset],packetSize-offset);} tsHeader|=(active_oe[data->connid]==ODD?0xC0:0x80); }"; assert c in s and l in s; s=s.replace(c,nc,1).replace(l,nl,1); open(f,"w").write(s); print("RELAY-VID PATCHED OK")'; \
 	else \
-#		patch -d $(BUILD_TMP)/titan-oscam/git -p1 < $(PATCHES)/build-titan/oscam-icam-streamrelay-sh4.patch; \
 #		python3 -c 'f="$(BUILD_TMP)/titan-oscam/git/module-streamrelay.c"; s=open(f).read(); c="static void write_cw(ECM_REQUEST *er, int32_t connid)"; nc="static uint8_t active_oe[STREAM_SERVER_MAX_CONNECTIONS];\nstatic void detect_oe_from_pes(int32_t connid, const uint8_t *p, uint16_t l){ if(l<6||!key_data[connid].key[EVEN]||!key_data[connid].key[ODD])return; uint8_t t0[184],t1[184]; struct dvbcsa_bs_batch_s b0[2]={{t0,l},{NULL,0}},b1[2]={{t1,l},{NULL,0}}; memcpy(t0,p,l); memcpy(t1,p,l); dvbcsa_bs_decrypt(key_data[connid].key[EVEN],b0,184); dvbcsa_bs_decrypt(key_data[connid].key[ODD],b1,184); if(t0[0]==0&&t0[1]==0&&t0[2]==1){if(active_oe[connid]!=EVEN)cs_log(\"[RELAY] switch -> EVEN\");active_oe[connid]=EVEN;} else if(t1[0]==0&&t1[1]==0&&t1[2]==1){if(active_oe[connid]!=ODD)cs_log(\"[RELAY] switch -> ODD\");active_oe[connid]=ODD;} }\n"+c; l="\t\tif ((tsHeader & 0xC0) == 0)\n\t\t\t{ continue; }"; nl="\t\tuint16_t cur_pid=(tsHeader & 0x1FFF00)>>8; if(cur_pid==0x0000||cur_pid==data->pmt_pid||cur_pid==data->ecm_pid||cur_pid==0x0014||cur_pid==0x1FFF){continue;} if((tsHeader & 0xC0)==0){ if(cur_pid==data->pcr_pid&&(tsHeader & 0x400000)&&(packetSize-offset)>=6){detect_oe_from_pes(data->connid,&stream_buf[i+offset],packetSize-offset);} tsHeader|=(active_oe[data->connid]==ODD?0xC0:0x80); }"; assert c in s and l in s; open(f,"w").write(s.replace(c,nc,1).replace(l,nl,1)); print("RELAY-VID SH4 OK")'; \
 		python3 -c 'f="$(BUILD_TMP)/titan-oscam/git/module-streamrelay.c"; s=open(f).read(); c="static void write_cw(ECM_REQUEST *er, int32_t connid)"; nc="static uint8_t active_oe[STREAM_SERVER_MAX_CONNECTIONS]; static int rel_dbg=0;\nstatic void detect_oe_from_pes(int32_t connid, const uint8_t *p, uint16_t l){ if(l<6||!key_data[connid].key[EVEN]||!key_data[connid].key[ODD])return; uint8_t t0[184],t1[184]; struct dvbcsa_bs_batch_s b0[2]={{t0,l},{NULL,0}},b1[2]={{t1,l},{NULL,0}}; memcpy(t0,p,l); memcpy(t1,p,l); dvbcsa_bs_decrypt(key_data[connid].key[EVEN],b0,184); dvbcsa_bs_decrypt(key_data[connid].key[ODD],b1,184); static int dbg=0; if(rel_dbg){dbg=0;rel_dbg=0;} if(dbg++<5){cs_log(\"[RELAY-VID] conn=%d len=%d IN=%02X%02X%02X%02X EVEN=%02X%02X%02X%02X ODD=%02X%02X%02X%02X\",connid,l,p[0],p[1],p[2],p[3],t0[0],t0[1],t0[2],t0[3],t1[0],t1[1],t1[2],t1[3]);} if(t0[0]==0&&t0[1]==0&&t0[2]==1){active_oe[connid]=EVEN;} else if(t1[0]==0&&t1[1]==0&&t1[2]==1){active_oe[connid]=ODD;} }\n"+c; l="\t\tif ((tsHeader & 0xC0) == 0)\n\t\t\t{ continue; }"; nl="\t\tuint16_t cur_pid=(tsHeader & 0x1FFF00)>>8; if(cur_pid==0x0000||cur_pid==data->pmt_pid||cur_pid==data->ecm_pid||cur_pid==0x0014||cur_pid==0x1FFF){continue;} if((tsHeader & 0xC0)==0){ if(cur_pid==data->pcr_pid&&(tsHeader & 0x400000)&&(packetSize-offset)>=6){detect_oe_from_pes(data->connid,&stream_buf[i+offset],packetSize-offset);} tsHeader|=(active_oe[data->connid]==ODD?0xC0:0x80); }"; assert c in s and l in s; s=s.replace(c,nc,1).replace(l,nl,1).replace("get_ecm_mode(er);","get_ecm_mode(er); rel_dbg=1;",1); open(f,"w").write(s); print("RELAY-VID PATCHED OK")'; \
 	fi; \
 	\
-	svn checkout --ignore-externals --username=public --password=public $(OSCAM_SVN_REPO) $(BUILD_TMP)/titan-oscam/emus_oscam -q || true; \
+	svn checkout --ignore-externals --username=public --password=public $(OSCAM_SVN_REPO)/emus_oscam $(BUILD_TMP)/titan-oscam/emus_oscam -q || true; \
 	\
 	mkdir -p $(BUILD_TMP)/titan-oscam/build; \
 	cd $(BUILD_TMP)/titan-oscam/build; \
@@ -648,16 +648,20 @@ $(D)/titan-plugin-emus-oscam: $(D)/bootstrap $(D)/openssl $(D)/libusb $(D)/libdv
 		$$CROSS_BIN/$(TARGET)-strip $$SYSROOT_DIR/bin/oscam; \
 	fi; \
 	\
+	mkdir -p $$SYSROOT_DIR/var; \
 	if [ -d "$(BUILD_TMP)/titan-oscam/emus_oscam/_path_/keys" ]; then \
-		cp -a $(BUILD_TMP)/titan-oscam/emus_oscam/_path_/keys $$SYSROOT_DIR/; \
+		cp -a $(BUILD_TMP)/titan-oscam/emus_oscam/_path_/keys $$SYSROOT_DIR/var/; \
+		if [ -f "$$SYSROOT_DIR/var/keys/oscam.conf.oscam" ]; then \
+			sed -i 's|^stream_source_port[[:space:]]*=.*|stream_source_port            = 22222\nstream_relay_buffer_time      = 300|' $$SYSROOT_DIR/var/keys/oscam.conf.oscam; \
+			sed -i 's|^pmt_mode[[:space:]]*=.*|pmt_mode                      = 4|' $$SYSROOT_DIR/var/keys/oscam.conf.oscam; \
+			sed -i 's|^boxtype[[:space:]]*=.*|boxtype                       = duckbox|' $$SYSROOT_DIR/var/keys/oscam.conf.oscam; \
+		fi; \
 	fi; \
 	if [ -d "$(BUILD_TMP)/titan-oscam/emus_oscam/_path_/etc" ]; then \
-		cp -a $(BUILD_TMP)/titan-oscam/emus_oscam/_path_/etc $$SYSROOT_DIR/; \
+		cp -a $(BUILD_TMP)/titan-oscam/emus_oscam/_path_/etc $$SYSROOT_DIR/var/; \
 	fi
 #	$(SILENT)rm -rf $(BUILD_TMP)/titan-oscam
 	$(TOUCH)
-
-
 
 $(D)/titan-plugin-emus-oscam-clean:
 	rm -f $(D)/titan-plugin-emus-oscam
