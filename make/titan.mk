@@ -674,13 +674,16 @@ $(D)/titan-plugin-emus-oscam: $(D)/bootstrap $(D)/openssl $(D)/libusb $(D)/libdv
 		[ -f "$$TPK_OSCAM/CONTROL/$$s" ] && chmod 0755 "$$TPK_OSCAM/CONTROL/$$s"; \
 	done; \
 	if [ -f "$$TPK_OSCAM/CONTROL/control" ]; then \
-		sed -i "s|Description:.*|Description: Latest Version $$SVNVERSION of OScam|" $$TPK_OSCAM/CONTROL/control; \
+		DESC_EXTRA=""; \
+		case "$(BOXTYPE)" in \
+			ufs910|ufs922|ufc960) DESC_EXTRA=" needs libpack" ;; \
+		esac; \
+		sed -i "s|Description:.*|Description: Latest Version $$SVNVERSION of OScam$$DESC_EXTRA|" $$TPK_OSCAM/CONTROL/control; \
 		sed -i "s|Version:.*|Version: $$SVNVERSION|" $$TPK_OSCAM/CONTROL/control; \
 		sed -i "s|Architecture:.*|Architecture: sh4|" $$TPK_OSCAM/CONTROL/control; \
 	fi
 #	$(SILENT)rm -rf $(BUILD_TMP)/titan-oscam
 	$(TOUCH)
-
 
 $(D)/titan-plugin-emus-oscam-clean:
 	rm -f $(D)/titan-plugin-emus-oscam
