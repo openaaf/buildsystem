@@ -644,22 +644,22 @@ $(D)/titan-plugin-emus-oscam: $(D)/bootstrap $(D)/openssl $(D)/libusb $(D)/libdv
 	\
 	TPK_OSCAM="$$SYSROOT_DIR/tpk/oscam"; \
 	rm -rf $$TPK_OSCAM; \
-	install -d $$TPK_OSCAM/bin $$TPK_OSCAM/var; \
-	install -m 0755 $(BUILD_TMP)/titan-oscam/build/oscam $$TPK_OSCAM/bin/oscam; \
+	install -d $$TPK_OSCAM/_path_/bin $$TPK_OSCAM/_path_; \
+	install -m 0755 $(BUILD_TMP)/titan-oscam/build/oscam $$TPK_OSCAM/_path_/bin/oscam; \
 	if [ "$(OPTIMIZATIONS)" != "kerneldebug" ] && [ "$(OPTIMIZATIONS)" != "debug" ]; then \
-		$$CROSS_BIN/$(TARGET)-strip $$TPK_OSCAM/bin/oscam; \
+		$$CROSS_BIN/$(TARGET)-strip $$TPK_OSCAM/_path_/bin/oscam; \
 	fi; \
 	\
 	if [ -d "$(BUILD_TMP)/titan-oscam/emus_oscam/_path_/keys" ]; then \
-		cp -a $(BUILD_TMP)/titan-oscam/emus_oscam/_path_/keys $$TPK_OSCAM/var/; \
-		if [ -f "$$TPK_OSCAM/var/keys/oscam.conf.oscam" ]; then \
-			sed -i 's|^stream_source_port[[:space:]]*=.*|stream_source_port            = 22222\nstream_relay_buffer_time      = 300|' $$TPK_OSCAM/var/keys/oscam.conf.oscam; \
-			sed -i 's|^pmt_mode[[:space:]]*=.*|pmt_mode                      = 4|' $$TPK_OSCAM/var/keys/oscam.conf.oscam; \
-			sed -i 's|^boxtype[[:space:]]*=.*|boxtype                       = duckbox|' $$TPK_OSCAM/var/keys/oscam.conf.oscam; \
+		cp -a $(BUILD_TMP)/titan-oscam/emus_oscam/_path_/keys $$TPK_OSCAM/_path_/; \
+		if [ -f "$$TPK_OSCAM/_path_/keys/oscam.conf.oscam" ]; then \
+			sed -i 's|^stream_source_port[[:space:]]*=.*|stream_source_port            = 22222\nstream_relay_buffer_time      = 300|' $$TPK_OSCAM/_path_/keys/oscam.conf.oscam; \
+			sed -i 's|^pmt_mode[[:space:]]*=.*|pmt_mode                      = 4|' $$TPK_OSCAM/_path_/keys/oscam.conf.oscam; \
+			sed -i 's|^boxtype[[:space:]]*=.*|boxtype                       = duckbox|' $$TPK_OSCAM/_path_/keys/oscam.conf.oscam; \
 		fi; \
 	fi; \
 	if [ -d "$(BUILD_TMP)/titan-oscam/emus_oscam/_path_/etc" ]; then \
-		cp -a $(BUILD_TMP)/titan-oscam/emus_oscam/_path_/etc $$TPK_OSCAM/var/; \
+		cp -a $(BUILD_TMP)/titan-oscam/emus_oscam/_path_/etc $$TPK_OSCAM/_path_/; \
 	fi; \
 	\
 	offset="1103"; \
@@ -678,7 +678,6 @@ $(D)/titan-plugin-emus-oscam: $(D)/bootstrap $(D)/openssl $(D)/libusb $(D)/libdv
 		sed -i "s|Version:.*|Version: $$SVNVERSION|" $$TPK_OSCAM/CONTROL/control; \
 		sed -i "s|Architecture:.*|Architecture: sh4|" $$TPK_OSCAM/CONTROL/control; \
 	fi
-
 #	$(SILENT)rm -rf $(BUILD_TMP)/titan-oscam
 	$(TOUCH)
 
