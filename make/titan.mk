@@ -587,7 +587,7 @@ $(D)/titan-plugin-emus-oscam: $(D)/bootstrap $(D)/openssl $(D)/libusb $(D)/libdv
 	mkdir -p $(BUILD_TMP)/titan-oscam; \
 	\
 	[ -d "$(ARCHIVE)/oscam.git" ] || \
-		git clone --depth 1 $(OSCAM_GIT_REPO) $(ARCHIVE)/oscam.git; \
+		git clone $(OSCAM_GIT_REPO) $(ARCHIVE)/oscam.git; \
 	(cd $(ARCHIVE)/oscam.git && git pull -q || true); \
 	cp -ra $(ARCHIVE)/oscam.git $(BUILD_TMP)/titan-oscam/git; \
 	sed -i 's|^//#define MODULE_SCAM 1|#define MODULE_SCAM 1|' $(BUILD_TMP)/titan-oscam/git/config.h; \
