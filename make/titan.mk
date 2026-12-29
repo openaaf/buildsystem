@@ -638,7 +638,6 @@ $(D)/titan-plugin-emus-oscam: $(D)/bootstrap $(D)/openssl $(D)/libusb $(D)/libdv
 		-DSTATIC_LIBUSB=0 \
 		-DMODULE_CONSTCW=1 \
 		-DMODULE_STREAMRELAY=1 \
-		-DHAVE_LIBDVBCSA=1 \
 	; \
 	find . -name "link.txt" -exec sed -i "s|-lusb-1.0|-L$$SYSROOT_DIR/usr/lib -lusb-1.0|g" {} +; \
 	sed -i "s|$$| -L$$SYSROOT_DIR/usr/lib -ldvbcsa -ldl|" CMakeFiles/oscam.dir/link.txt; \
