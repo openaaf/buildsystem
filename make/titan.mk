@@ -24,6 +24,7 @@ TITAN_DEPS    += $(D)/titan-e2iplayer-deps
 TITAN_DEPS    += $(D)/titan-fbread
 TITAN_DEPS    += $(D)/titan-plugin-emus-oscam
 TITAN_DEPS    += $(D)/dmxcsa
+TITAN_DEPS    += $(D)/libdvbcsa
 
 T_CPPFLAGS    += -DSH4
 #T_CPPFLAGS    += -DSH4NEW
